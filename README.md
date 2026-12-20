@@ -15,11 +15,12 @@
 
 ## ✨ Key Features
 
-1. **📈 Interactive Candlestick Chart & Auto-Detector:** Built-in daily OHLCV datasets for **XAU/USD (Gold)**, **EUR/USD**, and **GBP/USD** — plus **Upload OHLCV CSV** support for your own TradingView / MetaTrader / Yahoo Finance exports.
-2. **⚙️ Live Strategy Parameter Sliders:** Tune `Min Tail %`, `Max Body %`, `Room to the Left (bars)`, `Risk:Reward Ratio`, `Risk % per Trade`, and optional `EMA 50 Trend Filter` with instant re-backtesting.
-3. **📊 Quantitative Metrics & Equity Curve:** Real-time **Win Rate**, **Profit Factor**, **Expectancy (R)**, **Net Return %**, **Max Drawdown %**, interactive **Equity Curve**, and clickable **Trade Log** (click any trade to plot its exact **Entry / SL / TP** levels on the chart) + **Export Trades CSV**.
-4. **📐 Forex & XAU/USD Position Size Calculator:** Compute exact **Standard Lot Size**, risk amount (`$`), stop distance, and `1:1.5 / 1:2 / 1:3` Take Profit targets from any Kangaroo Tail high/low.
-5. **🐍 Python Backtester & 📓 Research Notebook:** Reproduce every metric in Python (`python/kangaroo_backtest.py`) or run parameter sensitivity grids in `notebooks/kangaroo_tail_study.ipynb`.
+1. **📡 100% Real Historical Market Data (800 Daily Bars per Pair — ~3+ Years):** Exported directly from **MetaTrader 5 (MT5)** for **XAU/USD (Spot Gold)**, **EUR/USD**, **GBP/USD**, and **USD/JPY**, plus an automated **GitHub Actions** daily cron job (`.github/workflows/daily_data_update.yml`) and a local MT5 sync script (`python/fetch_mt5_data.py`).
+2. **🚨 Multi-Pair Live Scanner:** Scans all 4 markets simultaneously and highlights the latest valid Bullish/Bearish Kangaroo Tail setups with Entry, Tail %, and 3-year backtest return.
+3. **📈 Interactive Candlestick Chart + Auto S/R Zones + ATR Filter:** Zoom (`3M / 6M / 1Y / ALL`), auto-detected Swing Support/Resistance zones, ATR(14) volatility filter, optional EMA 50 trend filter, clickable **Trade Log** (plots Entry / SL / TP on chart), and **Upload OHLCV CSV**.
+4. **🎲 Monte Carlo Risk Simulation (500 Runs) & Day-of-Week Analytics:** Shuffles closed trades 500 times to estimate Best / Median / Worst-case equity & 95th-percentile Max Drawdown, plus performance breakdown by weekday.
+5. **⚡ TradingView Pine Script v5 (`tradingview/kangaroo_tail_indicator.pine`):** Copy–paste ready indicator with Entry/SL/TP lines and mobile/email **TradingView Alerts**.
+6. **📐 Forex & XAU/USD Position Size Calculator:** Exact Standard Lot Size, risk amount (`$`), stop distance, and `1:1.5 / 1:2 / 1:3` targets.
 
 ---
 

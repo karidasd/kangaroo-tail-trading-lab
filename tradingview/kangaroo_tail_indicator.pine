@@ -1,0 +1,55 @@
+//@version=5
+// =============================================================================
+// Kangaroo Tail Trading Lab — Price Action Indicator (Forex & XAU/USD)
+// Repo: https://github.com/karidasd/kangaroo-tail-trading-lab
+// =============================================================================
+indicator("Kangaroo Tail Detector (Naked Forex)", shorttitle="Kangaroo Tail", overlay=true, max_lines_count=60)
+
+// --- Inputs ---
+minTailPct   = input.float(65.0, "Min Tail Ratio (%)", minval=50.0, maxval=85.0, step=1.0) / 100.0
+maxBodyPct   = input.float(33.0, "Max Body Ratio (%)", minval=15.0, maxval=45.0, step=1.0) / 100.0
+roomLeftBars = input.int(10, "Room to the Left (bars)", minval=3, maxval=30)
+rrRatio      = input.float(2.0, "Risk : Reward Ratio", minval=1.0, maxval=4.0, step=0.5)
+useEmaFilter = input.bool(false, "Filter with EMA 50 Trend")
+showLevels   = input.bool(true, "Plot Entry / SL / TP Lines on Signal")
+
+// --- Core Calculations ---
+ema50     = ta.ema(close, 50)
+rng       = high - low
+body      = math.abs(close - open)
+upperWick = high - math.max(open, close)
+lowerWick = math.min(open, close) - low
+
+topThird  = low + rng * (2.0 / 3.0)
+botThird  = low + rng * (1.0 / 3.0)
+minLeft   = ta.lowest(low[1], roomLeftBars)
+maxLeft   = ta.highest(high[1], roomLeftBars)
+
+isBullKT = rng > 0 and (body / rng <= maxBodyPct) and (lowerWick / rng >= minTailPct) and (math.min(open, close) >= topThird) and (low < minLeft) and (not useEmaFilter or close >= ema50)
+isBearKT = rng > 0 and (body / rng <= maxBodyPct) and (upperWick / rng >= minTailPct) and (math.max(open, close) <= botThird) and (high > maxLeft) and (not useEmaFilter or close <= ema50)
+
+// --- Visuals ---
+plot(useEmaFilter ? ema50 : na, "EMA 50", color=color.new(color.orange, 20), linewidth=2)
+
+plotshape(isBullKT, title="Bullish Kangaroo Tail", style=shape.triangleup, location=location.belowbar, color=color.new(#10b981, 0), size=size.small, text="KT", textcolor=color.new(#10b981, 0))
+plotshape(isBearKT, title="Bearish Kangaroo Tail", style=shape.triangledown, location=location.abovebar, color=color.new(#f43f5e, 0), size=size.small, text="KT", textcolor=color.new(#f43f5e, 0))
+
+if showLevels and isBullKT
+    entry = high
+    sl    = low
+    tp    = entry + rng * rrRatio
+    line.new(bar_index, entry, bar_index + 8, entry, color=color.new(#38bdf8, 0), style=line.style_dashed)
+    line.new(bar_index, sl,    bar_index + 8, sl,    color=color.new(#f43f5e, 0), style=line.style_dashed)
+    line.new(bar_index, tp,    bar_index + 8, tp,    color=color.new(#10b981, 0), style=line.style_dashed)
+
+if showLevels and isBearKT
+    entry = low
+    sl    = high
+    tp    = entry - rng * rrRatio
+    line.new(bar_index, entry, bar_index + 8, entry, color=color.new(#38bdf8, 0), style=line.style_dashed)
+    line.new(bar_index, sl,    bar_index + 8, sl,    color=color.new(#f43f5e, 0), style=line.style_dashed)
+    line.new(bar_index, tp,    bar_index + 8, tp,    color=color.new(#10b981, 0), style=line.style_dashed)
+
+// --- TradingView Alerts ---
+alertcondition(isBullKT, title="Bullish Kangaroo Tail", message="Bullish Kangaroo Tail detected on {{ticker}} ({{interval}}) — Close: {{close}}")
+alertcondition(isBearKT, title="Bearish Kangaroo Tail", message="Bearish Kangaroo Tail detected on {{ticker}} ({{interval}}) — Close: {{close}}")

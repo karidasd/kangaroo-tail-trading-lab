@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1120" />
-  <title>Kangaroo Tail Trading Lab — Forex &amp; XAU/USD Detector &amp; Backtester</title>
+  <title>Kangaroo Tail Trading Lab — Real Forex &amp; XAU/USD Scanner, Backtester &amp; Monte Carlo</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,39 +12,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-soft: #0f172a;
-      --border: #22304a;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --bull: #10b981;
-      --bear: #f43f5e;
-      --gold: #f59e0b;
-      --accent: #38bdf8;
-      --radius: 15px;
+      --bg: #0b1120; --surface: #131c31; --surface-soft: #0f172a; --border: #22304a;
+      --text: #f1f5f9; --muted: #94a3b8; --bull: #10b981; --bear: #f43f5e;
+      --gold: #f59e0b; --accent: #38bdf8; --radius: 15px;
     }
     [data-theme="light"] {
-      --bg: #f4f6fa;
-      --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --bull: #059669;
-      --bear: #e11d48;
-      --gold: #d97706;
-      --accent: #0284c7;
+      --bg: #f4f6fa; --surface: #ffffff; --surface-soft: #f8fafc; --border: #e2e8f0;
+      --text: #0f172a; --muted: #64748b; --bull: #059669; --bear: #e11d48;
+      --gold: #d97706; --accent: #0284c7;
     }
 
     * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.5;
-    }
-    .container { max-width: 1240px; margin: 0 auto; padding: 18px 16px 56px; }
+    body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .container { max-width: 1260px; margin: 0 auto; padding: 18px 16px 56px; }
 
-    /* Header */
     header {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 18px 22px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
@@ -57,32 +38,24 @@
 
     .btn {
       appearance: none; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text);
-      font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 7px 12px;
-      border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-      text-decoration: none; transition: all 0.15s ease;
+      font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 7px 11px;
+      border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
     }
     .btn:hover { border-color: var(--accent); }
-    .btn.active, .btn-primary { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; border-radius: 7px; }
+    .btn-primary { background: var(--accent); color: #0b1120; border-color: var(--accent); }
     .btn-gold { background: var(--gold); color: #0b1120; border-color: var(--gold); }
 
-    /* Tabs */
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .tab-btn {
-      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-      font-family: inherit; font-size: 13px; font-weight: 600; padding: 9px 15px;
-      border-radius: 12px; cursor: pointer;
-    }
+    .tab-btn { border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 12px; cursor: pointer; }
     .tab-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Panels & Layouts */
-    .panel {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px 20px; margin-bottom: 16px;
-    }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px; }
     .panel h2 { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
     .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 13px 14px; }
     .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
     .kpi-value { font-size: 19px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
@@ -91,9 +64,18 @@
     .main-grid { display: grid; grid-template-columns: 1fr 310px; gap: 16px; align-items: start; }
     .equal-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 
-    /* Chart */
+    /* Scanner cards */
+    .scanner-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .scan-card {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 13px;
+      padding: 13px 14px; cursor: pointer; transition: border-color 0.15s ease;
+    }
+    .scan-card:hover { border-color: var(--accent); }
+
+    /* Charts */
     .chart-box { position: relative; width: 100%; height: 420px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
     .equity-box { position: relative; width: 100%; height: 155px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-top: 12px; }
+    .mc-box { position: relative; width: 100%; height: 240px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
     canvas { display: block; width: 100%; height: 100%; }
     .chart-tooltip {
       position: absolute; top: 10px; left: 12px; background: rgba(11, 17, 32, 0.88); color: #f8fafc;
@@ -101,46 +83,37 @@
       font-family: 'JetBrains Mono', monospace; pointer-events: none; z-index: 5;
     }
 
-    /* Controls */
-    .form-group { margin-bottom: 13px; }
+    .form-group { margin-bottom: 12px; }
     .form-label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; }
     .form-label .val { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-    .input-text, .select-box {
-      width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px;
-      background: var(--surface-soft); color: var(--text); font-family: inherit; font-size: 13px;
-    }
+    .input-text, .select-box { width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); color: var(--text); font-family: inherit; font-size: 13px; }
 
-    /* Table */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-family: 'JetBrains Mono', monospace; }
     th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
     th { background: var(--surface-soft); color: var(--muted); font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600; }
     tbody tr { cursor: pointer; }
     tbody tr:hover { background: var(--surface-soft); }
-    tbody tr.selected-row { background: rgba(56, 189, 248, 0.12); }
+    tbody tr.selected-row { background: rgba(56, 189, 248, 0.14); }
 
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; font-family: 'Inter', sans-serif; }
     .b-bull { background: rgba(16, 185, 129, 0.16); color: var(--bull); }
     .b-bear { background: rgba(244, 63, 94, 0.16); color: var(--bear); }
-    .b-win  { background: rgba(16, 185, 129, 0.2); color: var(--bull); }
-    .b-loss { background: rgba(244, 63, 94, 0.2); color: var(--bear); }
+    .b-win  { background: rgba(16, 185, 129, 0.22); color: var(--bull); }
+    .b-loss { background: rgba(244, 63, 94, 0.22); color: var(--bear); }
+    .b-real { background: rgba(245, 158, 11, 0.18); color: var(--gold); }
 
-    pre.code-block {
-      background: #070c17; color: #e2e8f0; border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.55; margin: 0;
-    }
-    .disclaimer {
-      margin-top: 24px; padding: 12px 16px; border-radius: 11px; background: var(--surface);
-      border: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: center;
-    }
+    pre.code-block { background: #070c17; color: #e2e8f0; border: 1px solid var(--border); border-radius: 12px; padding: 14px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; line-height: 1.55; margin: 0; max-height: 360px; }
+    .disclaimer { margin-top: 22px; padding: 12px 16px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--muted); text-align: center; }
 
     @media (max-width: 980px) {
       .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .scanner-grid, .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .main-grid, .equal-col { grid-template-columns: 1fr; }
     }
     @media (max-width: 580px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid, .scanner-grid, .kpi-grid-4 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -148,14 +121,15 @@
   <div class="container">
     <header>
       <div>
-        <div class="eyebrow">Price Action Quantitative Lab · Forex &amp; XAU/USD Gold</div>
+        <div class="eyebrow">Real Historical Market Data · Forex &amp; XAU/USD Gold · Auto-Updated Daily</div>
         <h1>🦘 Kangaroo Tail Trading Lab</h1>
-        <p>Interactive Kangaroo Tail candlestick detector, rule-based backtester, equity curve analyzer &amp; Forex/Gold position size calculator.</p>
+        <p>Multi-pair Kangaroo Tail scanner, real-data quantitative backtester, S/R zones, Monte Carlo risk simulator, Lot Size calculator &amp; TradingView Pine Script v5.</p>
       </div>
       <div class="btn-group">
         <button type="button" class="btn btn-gold" data-market="XAUUSD">🥇 XAU/USD</button>
         <button type="button" class="btn" data-market="EURUSD">💶 EUR/USD</button>
         <button type="button" class="btn" data-market="GBPUSD">💷 GBP/USD</button>
+        <button type="button" class="btn" data-market="USDJPY">💴 USD/JPY</button>
         <label class="btn" for="csv-upload">📁 Upload CSV</label>
         <input type="file" id="csv-upload" accept=".csv" style="display:none;" />
         <button type="button" class="btn" id="btn-lang">🇬🇷 EL</button>
@@ -164,20 +138,29 @@
     </header>
 
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="backtest">📈 Chart &amp; Backtester</button>
+      <button class="tab-btn active" data-tab="backtest">📈 Chart, Scanner &amp; Backtester</button>
+      <button class="tab-btn" data-tab="quant">🎲 Monte Carlo &amp; Day-of-Week</button>
       <button class="tab-btn" data-tab="calc">📐 Position Size Calculator</button>
-      <button class="tab-btn" data-tab="anatomy">🦘 Anatomy, Rules &amp; Python</button>
+      <button class="tab-btn" data-tab="anatomy">⚡ Pine Script v5, MT5 &amp; Anatomy</button>
     </nav>
 
     <!-- =================================================================== -->
-    <!-- TAB 1: CHART & AUTO-BACKTESTER                                      -->
+    <!-- TAB 1: MULTI-PAIR SCANNER, CHART & BACKTESTER                       -->
     <!-- =================================================================== -->
     <section id="tab-backtest" class="tab-panel active">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h2 style="margin:0;">🚨 Multi-Pair Latest Kangaroo Tail Scanner (Click any card to inspect)</h2>
+          <span class="badge b-real" id="data-source-badge">📡 Real Historical Market Data (Daily)</span>
+        </div>
+        <div class="scanner-grid" id="scanner-grid"></div>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-card"><div class="kpi-label">Signals / Closed</div><div class="kpi-value" id="k-trades">—</div><div class="kpi-sub">triggered breakouts</div></div>
-        <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-value" id="k-wr">—</div><div class="kpi-sub">closed setups</div></div>
+        <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-value" id="k-wr">—</div><div class="kpi-sub">closed trades</div></div>
         <div class="kpi-card"><div class="kpi-label">Profit Factor</div><div class="kpi-value" id="k-pf">—</div><div class="kpi-sub">gross win / loss</div></div>
-        <div class="kpi-card"><div class="kpi-label">Expectancy</div><div class="kpi-value" id="k-exp">—</div><div class="kpi-sub">average R per trade</div></div>
+        <div class="kpi-card"><div class="kpi-label">Expectancy</div><div class="kpi-value" id="k-exp">—</div><div class="kpi-sub">avg R per trade</div></div>
         <div class="kpi-card"><div class="kpi-label">Net Return</div><div class="kpi-value" id="k-ret">—</div><div class="kpi-sub" id="k-bal">$10,000 start</div></div>
         <div class="kpi-card"><div class="kpi-label">Max Drawdown</div><div class="kpi-value" id="k-dd" style="color:var(--bear);">—</div><div class="kpi-sub">peak-to-trough</div></div>
       </div>
@@ -186,51 +169,39 @@
         <div class="panel" style="margin-bottom:0;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <h2 style="margin:0;" id="chart-title">🥇 XAU/USD (Daily) — Kangaroo Tail Signals</h2>
-            <span style="font-size:12px; color:var(--muted);">Hover chart for OHLC · Click any trade below to plot Entry / SL / TP</span>
+            <div class="btn-group">
+              <button type="button" class="btn btn-sm" data-zoom="90">3M</button>
+              <button type="button" class="btn btn-sm btn-primary" data-zoom="160">6M</button>
+              <button type="button" class="btn btn-sm" data-zoom="260">1Y</button>
+              <button type="button" class="btn btn-sm" data-zoom="9999">ALL</button>
+            </div>
           </div>
           <div class="chart-box">
             <div class="chart-tooltip" id="chart-tooltip">Move mouse over candles...</div>
             <canvas id="candle-canvas"></canvas>
           </div>
-          <div class="equity-box">
-            <canvas id="equity-canvas"></canvas>
-          </div>
+          <div class="equity-box"><canvas id="equity-canvas"></canvas></div>
         </div>
 
         <div class="panel" style="margin-bottom:0;">
           <h2>⚙️ Strategy Parameters</h2>
-          <div class="form-group">
-            <div class="form-label"><span>Min Tail Ratio (% of range)</span><span class="val" id="v-tail">65%</span></div>
-            <input type="range" id="p-tail" min="50" max="80" step="1" value="65" />
+          <div class="form-group"><div class="form-label"><span>Min Tail Ratio (% of range)</span><span class="val" id="v-tail">62%</span></div><input type="range" id="p-tail" min="50" max="80" step="1" value="62" /></div>
+          <div class="form-group"><div class="form-label"><span>Max Body Ratio (% of range)</span><span class="val" id="v-body">35%</span></div><input type="range" id="p-body" min="15" max="45" step="1" value="35" /></div>
+          <div class="form-group"><div class="form-label"><span>Room to the Left (bars)</span><span class="val" id="v-room">8 bars</span></div><input type="range" id="p-room" min="3" max="25" step="1" value="8" /></div>
+          <div class="form-group"><div class="form-label"><span>Risk : Reward Ratio</span><span class="val" id="v-rr">1 : 2.0</span></div><input type="range" id="p-rr" min="1.0" max="4.0" step="0.5" value="2.0" /></div>
+          <div class="form-group"><div class="form-label"><span>Risk per Trade (%)</span><span class="val" id="v-risk">1.0%</span></div><input type="range" id="p-risk" min="0.5" max="3.0" step="0.5" value="1.0" /></div>
+          <div class="form-group" style="display:flex; flex-direction:column; gap:7px;">
+            <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; cursor:pointer;"><input type="checkbox" id="p-sr" checked /> Show Auto Support / Resistance Zones</label>
+            <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; cursor:pointer;"><input type="checkbox" id="p-atr" checked /> ATR Volatility Filter (bar ≥ 0.8× ATR14)</label>
+            <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; cursor:pointer;"><input type="checkbox" id="p-ema" /> Enable EMA 50 Trend Filter</label>
           </div>
-          <div class="form-group">
-            <div class="form-label"><span>Max Body Ratio (% of range)</span><span class="val" id="v-body">33%</span></div>
-            <input type="range" id="p-body" min="15" max="45" step="1" value="33" />
-          </div>
-          <div class="form-group">
-            <div class="form-label"><span>Room to the Left (bars)</span><span class="val" id="v-room">10 bars</span></div>
-            <input type="range" id="p-room" min="3" max="25" step="1" value="10" />
-          </div>
-          <div class="form-group">
-            <div class="form-label"><span>Risk : Reward Ratio</span><span class="val" id="v-rr">1 : 2.0</span></div>
-            <input type="range" id="p-rr" min="1.0" max="4.0" step="0.5" value="2.0" />
-          </div>
-          <div class="form-group">
-            <div class="form-label"><span>Risk per Trade (%)</span><span class="val" id="v-risk">1.0%</span></div>
-            <input type="range" id="p-risk" min="0.5" max="3.0" step="0.5" value="1.0" />
-          </div>
-          <div class="form-group">
-            <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer;">
-              <input type="checkbox" id="p-ema" /> Enable EMA 50 Trend Filter
-            </label>
-          </div>
-          <button type="button" class="btn" id="btn-reset-params" style="width:100%; justify-content:center;">↩️ Reset Naked Forex Defaults</button>
+          <button type="button" class="btn" id="btn-reset-params" style="width:100%; justify-content:center;">↩️ Reset Defaults</button>
         </div>
       </div>
 
       <div class="panel" style="margin-top:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <h2 style="margin:0;">📋 Trade Log (Click a row to highlight Entry / SL / TP on chart)</h2>
+          <h2 style="margin:0;">📋 Trade Log (Click any row to plot Entry / SL / TP on chart)</h2>
           <button type="button" class="btn btn-primary" id="btn-export-trades">⬇️ Export Trades CSV</button>
         </div>
         <div class="table-wrap">
@@ -245,7 +216,39 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 2: POSITION SIZE & RISK CALCULATOR (FOREX & XAU/USD)            -->
+    <!-- TAB 2: MONTE CARLO SIMULATION & DAY-OF-WEEK PERFORMANCE             -->
+    <!-- =================================================================== -->
+    <section id="tab-quant" class="tab-panel">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;">🎲 Monte Carlo Risk Simulation (500 Randomized Trade Sequences)</h2>
+            <span style="font-size:12.5px; color:var(--muted);">Shuffles the exact closed trades from the active backtest 500 times to estimate realistic Best / Median / Worst-case equity &amp; drawdown.</span>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-rerun-mc">🔄 Re-Run 500 Simulations</button>
+        </div>
+        <div class="kpi-grid-4">
+          <div class="kpi-card"><div class="kpi-label">Median Final Equity (50th)</div><div class="kpi-value" id="mc-med" style="color:var(--accent);">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Best Case (95th pct)</div><div class="kpi-value" id="mc-best" style="color:var(--bull);">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Worst Case (5th pct)</div><div class="kpi-value" id="mc-worst" style="color:var(--bear);">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">95th Pct Max Drawdown</div><div class="kpi-value" id="mc-dd" style="color:var(--bear);">—</div></div>
+        </div>
+        <div class="mc-box"><canvas id="mc-canvas"></canvas></div>
+      </div>
+
+      <div class="panel">
+        <h2>📅 Performance by Day of Week (Signal Candle Day)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Day of Week</th><th>Trades</th><th>Wins</th><th>Win Rate</th><th>Total R</th><th>Net P&amp;L ($)</th></tr></thead>
+            <tbody id="dow-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: POSITION SIZE CALCULATOR                                     -->
     <!-- =================================================================== -->
     <section id="tab-calc" class="tab-panel">
       <div class="equal-col">
@@ -254,9 +257,10 @@
           <div class="form-group">
             <label class="form-label">Instrument</label>
             <select id="c-pair" class="select-box">
-              <option value="XAUUSD">🥇 XAU/USD (Gold — 100 oz / lot, $1/0.01 move per 0.01 lot)</option>
-              <option value="EURUSD">💶 EUR/USD (Forex — 100,000 units / lot, $10/pip)</option>
-              <option value="GBPUSD">💷 GBP/USD (Forex — 100,000 units / lot, $10/pip)</option>
+              <option value="XAUUSD">🥇 XAU/USD (Gold — 100 oz / lot)</option>
+              <option value="EURUSD">💶 EUR/USD (Forex — 100,000 units / lot)</option>
+              <option value="GBPUSD">💷 GBP/USD (Forex — 100,000 units / lot)</option>
+              <option value="USDJPY">💴 USD/JPY (Forex — 100,000 units / lot)</option>
             </select>
           </div>
           <div class="equal-col">
@@ -266,8 +270,8 @@
           <div class="form-group">
             <label class="form-label">Setup Direction</label>
             <select id="c-dir" class="select-box">
-              <option value="BULLISH">▲ Bullish Kangaroo Tail (Buy Stop above High, SL below Low)</option>
-              <option value="BEARISH">▼ Bearish Kangaroo Tail (Sell Stop below Low, SL above High)</option>
+              <option value="BULLISH">▲ Bullish Kangaroo Tail (Buy Stop above High)</option>
+              <option value="BEARISH">▼ Bearish Kangaroo Tail (Sell Stop below Low)</option>
             </select>
           </div>
           <div class="equal-col">
@@ -276,97 +280,96 @@
           </div>
           <div class="form-group"><label class="form-label">Entry / SL Buffer (price points)</label><input type="number" id="c-buf" class="input-text" value="1.50" step="0.1" /></div>
         </div>
-
-        <div class="panel">
-          <h2>🎯 Execution Plan &amp; Targets</h2>
-          <div id="calc-output"></div>
-        </div>
+        <div class="panel"><h2>🎯 Execution Plan &amp; Targets</h2><div id="calc-output"></div></div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: ANATOMY, RULES & PYTHON                                      -->
+    <!-- TAB 4: TRADINGVIEW PINE SCRIPT v5, MT5 EXPORT & ANATOMY             -->
     <!-- =================================================================== -->
     <section id="tab-anatomy" class="tab-panel">
       <div class="equal-col">
         <div class="panel">
-          <h2>🦘 Anatomy of a Valid Kangaroo Tail</h2>
-          <svg viewBox="0 0 520 250" style="width:100%; height:auto; background:var(--surface-soft); border:1px solid var(--border); border-radius:12px;">
-            <!-- Bullish KT -->
-            <text x="125" y="26" fill="#10b981" font-size="13" font-weight="700" text-anchor="middle" font-family="Inter">▲ BULLISH KANGAROO TAIL</text>
-            <line x1="125" y1="45" x2="125" y2="215" stroke="#10b981" stroke-width="4" />
-            <rect x="108" y="54" width="34" height="36" rx="4" fill="#10b981" />
-            <line x1="35" y1="45" x2="215" y2="45" stroke="#38bdf8" stroke-dasharray="4 4" />
-            <text x="160" y="42" fill="#38bdf8" font-size="10" font-family="JetBrains Mono">Buy Stop (Entry)</text>
-            <line x1="35" y1="215" x2="215" y2="215" stroke="#f43f5e" stroke-dasharray="4 4" />
-            <text x="160" y="211" fill="#f43f5e" font-size="10" font-family="JetBrains Mono">Stop Loss</text>
-            <text x="20" y="155" fill="#94a3b8" font-size="10" font-family="Inter">Tail ≥ 65%</text>
-            <text x="20" y="170" fill="#94a3b8" font-size="10" font-family="Inter">Room to Left</text>
-            <!-- Bearish KT -->
-            <text x="390" y="26" fill="#f43f5e" font-size="13" font-weight="700" text-anchor="middle" font-family="Inter">▼ BEARISH KANGAROO TAIL</text>
-            <line x1="390" y1="45" x2="390" y2="215" stroke="#f43f5e" stroke-width="4" />
-            <rect x="373" y="168" width="34" height="36" rx="4" fill="#f43f5e" />
-            <line x1="300" y1="45" x2="495" y2="45" stroke="#f43f5e" stroke-dasharray="4 4" />
-            <text x="422" y="42" fill="#f43f5e" font-size="10" font-family="JetBrains Mono">Stop Loss</text>
-            <line x1="300" y1="215" x2="495" y2="215" stroke="#38bdf8" stroke-dasharray="4 4" />
-            <text x="422" y="211" fill="#38bdf8" font-size="10" font-family="JetBrains Mono">Sell Stop (Entry)</text>
-            <text x="288" y="110" fill="#94a3b8" font-size="10" font-family="Inter">Tail ≥ 65%</text>
-            <text x="288" y="125" fill="#94a3b8" font-size="10" font-family="Inter">Room to Left</text>
-          </svg>
-          <ul style="font-size:13px; color:var(--muted); padding-left:18px; margin-top:14px;">
-            <li><strong>1. Extreme Rejection Wick:</strong> Lower wick (Bullish) or upper wick (Bearish) is at least <strong>65%</strong> of total candle range.</li>
-            <li><strong>2. Compact Body in Outer 1/3:</strong> Open &amp; Close sit inside the top third (Bullish) or bottom third (Bearish), with body ≤ 33%.</li>
-            <li><strong>3. Room to the Left:</strong> The tail tip must clearly protrude beyond the previous <em>N</em> candles (e.g. 10–20 bars) at a key support/resistance zone.</li>
-            <li><strong>4. Breakout Trigger:</strong> Trade only triggers if the next bar breaks above the Bullish High (or below the Bearish Low).</li>
-          </ul>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h2 style="margin:0;">⚡ TradingView Pine Script v5 Indicator</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-pine">📋 Copy Pine Script</button>
+          </div>
+          <pre class="code-block" id="pine-code">//@version=5
+indicator("Kangaroo Tail Detector", shorttitle="Kangaroo Tail", overlay=true)
+minTail = input.float(65.0, "Min Tail %") / 100.0
+maxBody = input.float(33.0, "Max Body %") / 100.0
+roomLen = input.int(10, "Room to the Left (bars)")
+rrRatio = input.float(2.0, "Risk:Reward")
+
+rng = high - low
+body = math.abs(close - open)
+uWick = high - math.max(open, close)
+lWick = math.min(open, close) - low
+top3 = low + rng * (2.0 / 3.0)
+bot3 = low + rng * (1.0 / 3.0)
+
+isBull = rng &gt; 0 and body/rng &lt;= maxBody and lWick/rng &gt;= minTail and math.min(open,close) &gt;= top3 and low &lt; ta.lowest(low[1], roomLen)
+isBear = rng &gt; 0 and body/rng &lt;= maxBody and uWick/rng &gt;= minTail and math.max(open,close) &lt;= bot3 and high &gt; ta.highest(high[1], roomLen)
+
+plotshape(isBull, style=shape.triangleup, location=location.belowbar, color=#10b981, size=size.small, text="KT")
+plotshape(isBear, style=shape.triangledown, location=location.abovebar, color=#f43f5e, size=size.small, text="KT")
+alertcondition(isBull, "Bullish KT", "Bullish Kangaroo Tail on {{ticker}}")
+alertcondition(isBear, "Bearish KT", "Bearish Kangaroo Tail on {{ticker}}")</pre>
         </div>
 
         <div class="panel">
-          <h2>🐍 Core Detection Logic (Python)</h2>
-          <pre class="code-block">def is_bullish_kangaroo_tail(bar, prev_bars, min_tail=0.65, max_body=0.33):
-    rng = bar["high"] - bar["low"]
-    if rng &lt;= 0:
-        return False
-
-    body = abs(bar["close"] - bar["open"])
-    lower_wick = min(bar["open"], bar["close"]) - bar["low"]
-    top_third = bar["low"] + rng * (2.0 / 3.0)
-    min_left = min(b["low"] for b in prev_bars)
-
-    return (
-        body / rng &lt;= max_body
-        and lower_wick / rng &gt;= min_tail
-        and min(bar["open"], bar["close"]) &gt;= top_third
-        and bar["low"] &lt; min_left  # Room to the Left!
-    )</pre>
+          <h2>🦘 Anatomy &amp; MetaTrader 5 (MT5) Sync</h2>
+          <svg viewBox="0 0 520 215" style="width:100%; height:auto; background:var(--surface-soft); border:1px solid var(--border); border-radius:12px; margin-bottom:12px;">
+            <text x="125" y="24" fill="#10b981" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Inter">▲ BULLISH KANGAROO TAIL</text>
+            <line x1="125" y1="40" x2="125" y2="188" stroke="#10b981" stroke-width="4" />
+            <rect x="108" y="48" width="34" height="32" rx="4" fill="#10b981" />
+            <line x1="35" y1="40" x2="215" y2="40" stroke="#38bdf8" stroke-dasharray="4 4" />
+            <text x="155" y="37" fill="#38bdf8" font-size="10" font-family="JetBrains Mono">Buy Stop</text>
+            <line x1="35" y1="188" x2="215" y2="188" stroke="#f43f5e" stroke-dasharray="4 4" />
+            <text x="155" y="185" fill="#f43f5e" font-size="10" font-family="JetBrains Mono">Stop Loss</text>
+            <text x="390" y="24" fill="#f43f5e" font-size="12.5" font-weight="700" text-anchor="middle" font-family="Inter">▼ BEARISH KANGAROO TAIL</text>
+            <line x1="390" y1="40" x2="390" y2="188" stroke="#f43f5e" stroke-width="4" />
+            <rect x="373" y="148" width="34" height="32" rx="4" fill="#f43f5e" />
+            <line x1="300" y1="40" x2="495" y2="40" stroke="#f43f5e" stroke-dasharray="4 4" />
+            <text x="422" y="37" fill="#f43f5e" font-size="10" font-family="JetBrains Mono">Stop Loss</text>
+            <line x1="300" y1="188" x2="495" y2="188" stroke="#38bdf8" stroke-dasharray="4 4" />
+            <text x="422" y="185" fill="#38bdf8" font-size="10" font-family="JetBrains Mono">Sell Stop</text>
+          </svg>
+          <p style="font-size:12.5px; color:var(--muted); margin:0;">
+            <strong>🔌 Pull directly from MetaTrader 5 (MT5):</strong> Run <code>pip install MetaTrader5</code> and execute <code>python python/fetch_mt5_data.py</code> while your MT5 terminal is open to export broker-exact XAUUSD, EURUSD, GBPUSD &amp; USDJPY bars straight into <code>data/</code>!
+          </p>
         </div>
       </div>
     </section>
 
     <div class="disclaimer">
-      ⚠️ <strong>Educational &amp; Research Disclaimer:</strong> Kangaroo Tail Trading Lab is an open-source quantitative research tool for educational purposes only. Past or simulated performance does not guarantee future results. Not financial advice. ·
-      <a href="https://github.com/karidasd/kangaroo-tail-trading-lab" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">GitHub Repo (Python &amp; Notebook)</a>
+      ⚠️ <strong>Educational &amp; Research Disclaimer:</strong> Kangaroo Tail Trading Lab is an open-source quantitative research tool for educational purposes only. Historical backtest results do not guarantee future performance. Not financial advice. ·
+      <a href="https://github.com/karidasd/kangaroo-tail-trading-lab" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">GitHub Repo (Python, MT5 Sync, Pine Script v5 &amp; Notebook)</a>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // State, Markets & Core Backtesting Engine (mirrors python/kangaroo_backtest.py)
+    // Markets, Cache & Core Engine
     // =========================================================================
     const MARKET_META = {
-      XAUUSD: { label: '🥇 XAU/USD (Gold · Daily)', file: './data/XAUUSD_1D.csv', dec: 2, start: 2620, vol: 24, seed: 202 },
-      EURUSD: { label: '💶 EUR/USD (Forex · Daily)', file: './data/EURUSD_1D.csv', dec: 5, start: 1.085, vol: 0.0055, seed: 101 },
-      GBPUSD: { label: '💷 GBP/USD (Forex · Daily)', file: './data/GBPUSD_1D.csv', dec: 5, start: 1.272, vol: 0.0072, seed: 303 }
+      XAUUSD: { label: '🥇 XAU/USD (Gold · Daily)', file: './data/XAUUSD_1D.csv', dec: 2 },
+      EURUSD: { label: '💶 EUR/USD (Forex · Daily)', file: './data/EURUSD_1D.csv', dec: 5 },
+      GBPUSD: { label: '💷 GBP/USD (Forex · Daily)', file: './data/GBPUSD_1D.csv', dec: 5 },
+      USDJPY: { label: '💴 USD/JPY (Forex · Daily)', file: './data/USDJPY_1D.csv', dec: 3 }
     };
+    const MARKET_KEYS = Object.keys(MARKET_META);
 
+    const barsCache = {};
     let currentMarket = 'XAUUSD';
     let currentBars = [];
     let currentResult = null;
     let selectedTradeIdx = null;
     let hoverIndex = -1;
+    let zoomBars = 160;
     let currentLang = localStorage.getItem('kt_lang') || 'en';
 
-    // Theme toggle
+    // Theme
     const savedTheme = localStorage.getItem('kt_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
     document.getElementById('btn-theme').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
@@ -382,17 +385,43 @@
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      btn.classList.add('active'); document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
       if (btn.dataset.tab === 'backtest') setTimeout(drawAllCharts, 20);
+      if (btn.dataset.tab === 'quant') setTimeout(renderQuantTab, 20);
     }));
 
     function computeEMA(bars, period) {
       if (!bars.length) return [];
-      const k = 2 / (period + 1);
-      const out = [bars[0].close];
+      const k = 2 / (period + 1), out = [bars[0].close];
       for (let i = 1; i < bars.length; i++) out.push(bars[i].close * k + out[i - 1] * (1 - k));
       return out;
+    }
+
+    function computeATR(bars, period = 14) {
+      const tr = bars.map((b, i) => i === 0 ? b.high - b.low : Math.max(b.high - b.low, Math.abs(b.high - bars[i - 1].close), Math.abs(b.low - bars[i - 1].close)));
+      const atr = [];
+      for (let i = 0; i < tr.length; i++) {
+        const s = Math.max(0, i - period + 1);
+        let sum = 0; for (let j = s; j <= i; j++) sum += tr[j];
+        atr.push(sum / (i - s + 1));
+      }
+      return atr;
+    }
+
+    function detectSRZones(bars) {
+      const zones = [];
+      const w = 8;
+      for (let i = w; i < bars.length - w; i++) {
+        let isHigh = true, isLow = true;
+        for (let k = i - w; k <= i + w; k++) {
+          if (k === i) continue;
+          if (bars[k].high >= bars[i].high) isHigh = false;
+          if (bars[k].low <= bars[i].low) isLow = false;
+        }
+        if (isHigh) zones.push({ price: bars[i].high, type: 'R' });
+        if (isLow) zones.push({ price: bars[i].low, type: 'S' });
+      }
+      return zones.slice(-8);
     }
 
     function getParams() {
@@ -402,16 +431,20 @@
         roomLeft: Number(document.getElementById('p-room').value),
         rr: Number(document.getElementById('p-rr').value),
         riskPct: Number(document.getElementById('p-risk').value) / 100,
+        useAtr: document.getElementById('p-atr').checked,
         useEma: document.getElementById('p-ema').checked
       };
     }
 
     function runBacktestJS(bars, cfg) {
       const ema50 = computeEMA(bars, 50);
+      const atr14 = computeATR(bars, 14);
       const signals = [];
+
       for (let i = Math.max(1, cfg.roomLeft); i < bars.length - 1; i++) {
         const b = bars[i], rng = b.high - b.low;
         if (rng <= 0) continue;
+        if (cfg.useAtr && rng < atr14[i] * 0.8) continue;
         const body = Math.abs(b.close - b.open);
         if (body / rng > cfg.maxBody) continue;
         const upper = b.high - Math.max(b.open, b.close);
@@ -422,13 +455,13 @@
           if (bars[k].low < minL) minL = bars[k].low;
           if (bars[k].high > maxL) maxL = bars[k].high;
         }
-        const topThird = b.low + rng * (2 / 3), botThird = b.low + rng * (1 / 3);
+        const top3 = b.low + rng * (2 / 3), bot3 = b.low + rng * (1 / 3);
 
-        if (lower / rng >= cfg.minTail && Math.min(b.open, b.close) >= topThird * 0.9999 && b.low < minL) {
+        if (lower / rng >= cfg.minTail && Math.min(b.open, b.close) >= top3 * 0.9999 && b.low < minL) {
           if (!cfg.useEma || b.close >= ema50[i]) {
             signals.push({ index: i, date: b.date, dir: 'BULLISH', entry: b.high, sl: b.low, tp: b.high + rng * cfg.rr, tailPct: +(lower / rng * 100).toFixed(1) });
           }
-        } else if (upper / rng >= cfg.minTail && Math.max(b.open, b.close) <= botThird * 1.0001 && b.high > maxL) {
+        } else if (upper / rng >= cfg.minTail && Math.max(b.open, b.close) <= bot3 * 1.0001 && b.high > maxL) {
           if (!cfg.useEma || b.close <= ema50[i]) {
             signals.push({ index: i, date: b.date, dir: 'BEARISH', entry: b.low, sl: b.high, tp: b.low - rng * cfg.rr, tailPct: +(upper / rng * 100).toFixed(1) });
           }
@@ -441,11 +474,9 @@
 
       for (const s of signals) {
         const nxt = bars[s.index + 1];
-        const triggered = s.dir === 'BULLISH' ? nxt.high >= s.entry : nxt.low <= s.entry;
-        if (!triggered) continue;
+        if (!(s.dir === 'BULLISH' ? nxt.high >= s.entry : nxt.low <= s.entry)) continue;
         const riskAmt = balance * cfg.riskPct;
         let outcome = 'OPEN', exitIdx = bars.length - 1, pnl = 0, rMult = 0;
-
         for (let j = s.index + 1; j < bars.length; j++) {
           const c = bars[j];
           if (s.dir === 'BULLISH') {
@@ -457,30 +488,51 @@
           }
         }
         if (outcome === 'OPEN') continue;
-        balance += pnl;
-        if (balance > peak) peak = balance;
-        const dd = (peak - balance) / peak * 100;
-        if (dd > maxDD) maxDD = dd;
+        balance += pnl; if (balance > peak) peak = balance;
+        const dd = (peak - balance) / peak * 100; if (dd > maxDD) maxDD = dd;
         if (outcome === 'WIN') { wins++; grossWin += pnl; } else grossLoss += Math.abs(pnl);
-
         trades.push({ ...s, exitIdx, exitDate: bars[exitIdx].date, outcome, rMult, pnl, balance });
         equity.push({ x: exitIdx, bal: balance });
       }
 
       const n = trades.length;
       return {
-        ema50, signals, trades, equity,
+        ema50, srZones: detectSRZones(bars), signals, trades, equity,
         winRate: n ? wins / n * 100 : 0,
         pf: grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? 99 : 0),
         expR: n ? trades.reduce((a, t) => a + t.rMult, 0) / n : 0,
-        netRet: (balance - 10000) / 100,
-        maxDD, finalBal: balance
+        netRet: (balance - 10000) / 100, maxDD, finalBal: balance
       };
     }
 
-    function fmtPrice(p) {
-      const dec = MARKET_META[currentMarket]?.dec ?? (p > 50 ? 2 : 5);
+    function fmtPrice(p, mKey = currentMarket) {
+      const dec = MARKET_META[mKey]?.dec ?? (p > 50 ? 2 : 5);
       return Number(p).toFixed(dec);
+    }
+
+    // --- MULTI-PAIR SCANNER ---
+    function renderScanner() {
+      const cfg = getParams();
+      document.getElementById('scanner-grid').innerHTML = MARKET_KEYS.map(key => {
+        const bars = barsCache[key] || [];
+        if (!bars.length) return `<div class="scan-card"><strong>${key}</strong><div style="font-size:12px; color:var(--muted);">Loading...</div></div>`;
+        const res = runBacktestJS(bars, cfg);
+        const lastSig = res.signals[res.signals.length - 1];
+        const barsAgo = lastSig ? (bars.length - 1 - lastSig.index) : null;
+        return `
+          <div class="scan-card" data-scan-key="${key}">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+              <strong>${MARKET_META[key].label.split(' ')[0]} ${key}</strong>
+              ${lastSig ? `<span class="badge ${lastSig.dir === 'BULLISH' ? 'b-bull' : 'b-bear'}">${lastSig.dir === 'BULLISH' ? '▲ BULL' : '▼ BEAR'}</span>` : '<span class="badge">No signal</span>'}
+            </div>
+            ${lastSig ? `
+              <div style="font-size:12px; font-family:'JetBrains Mono',monospace;">Last: <strong>${lastSig.date}</strong> (${barsAgo}d ago)</div>
+              <div style="font-size:11.5px; color:var(--muted); font-family:'JetBrains Mono',monospace;">Entry ${fmtPrice(lastSig.entry, key)} · Tail ${lastSig.tailPct}%</div>
+              <div style="font-size:11.5px; margin-top:4px; color:${res.netRet >= 0 ? 'var(--bull)' : 'var(--bear)'}; font-weight:600;">3Y Backtest: ${res.netRet >= 0 ? '+' : ''}${res.netRet.toFixed(1)}% (PF ${res.pf.toFixed(2)})</div>
+            ` : `<div style="font-size:12px; color:var(--muted);">Adjust sliders to see setups</div>`}
+          </div>`;
+      }).join('');
+      document.querySelectorAll('[data-scan-key]').forEach(c => c.addEventListener('click', () => selectMarket(c.dataset.scanKey)));
     }
 
     function updateBacktest() {
@@ -504,14 +556,16 @@
       document.getElementById('k-bal').textContent = `$${Math.round(currentResult.finalBal).toLocaleString()} final`;
       document.getElementById('k-dd').textContent = `-${currentResult.maxDD.toFixed(1)}%`;
 
+      renderScanner();
       renderTradesTable();
       drawAllCharts();
+      if (document.getElementById('tab-quant').classList.contains('active')) renderQuantTab();
     }
 
     function renderTradesTable() {
       const tbody = document.getElementById('trades-tbody');
       if (!currentResult.trades.length) {
-        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:20px;">No closed trades with these parameters — try relaxing Min Tail % or Room to the Left.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:20px;">No closed trades — try lowering Min Tail % or Room to the Left.</td></tr>';
         return;
       }
       tbody.innerHTML = currentResult.trades.map((t, i) => `
@@ -527,139 +581,115 @@
           <td>$${Math.round(t.balance).toLocaleString()}</td>
         </tr>`).join('');
       tbody.querySelectorAll('tr[data-ti]').forEach(tr => tr.addEventListener('click', () => {
-        selectedTradeIdx = Number(tr.dataset.ti);
-        renderTradesTable(); drawCandleChart();
+        selectedTradeIdx = Number(tr.dataset.ti); renderTradesTable(); drawCandleChart();
       }));
     }
 
-    // =========================================================================
-    // HiDPI Canvas Candlestick & Equity Charts
-    // =========================================================================
+    // --- CHARTS ---
     function drawAllCharts() { drawCandleChart(); drawEquityChart(); }
 
     function drawCandleChart() {
       const canvas = document.getElementById('candle-canvas');
       if (!canvas || !currentBars.length || !currentResult) return;
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1, rect = canvas.parentElement.getBoundingClientRect();
       canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      const W = rect.width, H = rect.height;
-      const padL = 12, padR = 66, padT = 22, padB = 26;
+      const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height, padL = 12, padR = 68, padT = 22, padB = 26;
       const plotW = W - padL - padR, plotH = H - padT - padB;
 
-      // Show last 130 bars for crisp visibility
-      const viewStart = Math.max(0, currentBars.length - 130);
+      const viewStart = Math.max(0, currentBars.length - zoomBars);
       const bars = currentBars.slice(viewStart);
       let minP = Infinity, maxP = -Infinity;
       bars.forEach(b => { if (b.low < minP) minP = b.low; if (b.high > maxP) maxP = b.high; });
-      const margin = (maxP - minP) * 0.08;
-      minP -= margin; maxP += margin;
+      const m = (maxP - minP) * 0.08; minP -= m; maxP += m;
 
       const xOf = idx => padL + ((idx + 0.5) / bars.length) * plotW;
       const yOf = p => padT + (1 - (p - minP) / (maxP - minP)) * plotH;
+      const st = getComputedStyle(document.documentElement);
+      const bullCol = st.getPropertyValue('--bull').trim(), bearCol = st.getPropertyValue('--bear').trim(), gridCol = st.getPropertyValue('--border').trim(), textCol = st.getPropertyValue('--muted').trim();
 
-      const style = getComputedStyle(document.documentElement);
-      const bullCol = style.getPropertyValue('--bull').trim();
-      const bearCol = style.getPropertyValue('--bear').trim();
-      const gridCol = style.getPropertyValue('--border').trim();
-      const textCol = style.getPropertyValue('--muted').trim();
-
-      // Horizontal grid & price axis
+      // Grid
       ctx.strokeStyle = gridCol; ctx.lineWidth = 1; ctx.fillStyle = textCol; ctx.font = '11px JetBrains Mono';
       for (let g = 0; g <= 5; g++) {
-        const p = minP + (maxP - minP) * (g / 5);
-        const y = yOf(p);
+        const p = minP + (maxP - minP) * (g / 5), y = yOf(p);
         ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
         ctx.fillText(fmtPrice(p), W - padR + 6, y + 4);
       }
 
-      // EMA 50 line
+      // Auto S/R Zones
+      if (document.getElementById('p-sr').checked) {
+        currentResult.srZones.forEach(z => {
+          if (z.price < minP || z.price > maxP) return;
+          const y = yOf(z.price);
+          ctx.save();
+          ctx.fillStyle = z.type === 'R' ? 'rgba(244,63,94,0.08)' : 'rgba(16,185,129,0.08)';
+          ctx.fillRect(padL, y - 4, plotW, 8);
+          ctx.strokeStyle = z.type === 'R' ? 'rgba(244,63,94,0.35)' : 'rgba(16,185,129,0.35)';
+          ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // EMA 50
       if (document.getElementById('p-ema').checked) {
         ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6; ctx.beginPath();
-        bars.forEach((_, idx) => {
-          const x = xOf(idx), y = yOf(currentResult.ema50[viewStart + idx]);
-          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
+        bars.forEach((_, idx) => { const x = xOf(idx), y = yOf(currentResult.ema50[viewStart + idx]); if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
         ctx.stroke();
       }
 
       // Candles
-      const cw = Math.max(2, (plotW / bars.length) * 0.62);
+      const cw = Math.max(1.5, (plotW / bars.length) * 0.62);
       bars.forEach((b, idx) => {
-        const x = xOf(idx), isUp = b.close >= b.open;
-        ctx.strokeStyle = isUp ? bullCol : bearCol;
-        ctx.fillStyle = isUp ? bullCol : bearCol;
-        ctx.lineWidth = 1.2;
+        const x = xOf(idx), up = b.close >= b.open;
+        ctx.strokeStyle = up ? bullCol : bearCol; ctx.fillStyle = up ? bullCol : bearCol; ctx.lineWidth = 1.1;
         ctx.beginPath(); ctx.moveTo(x, yOf(b.high)); ctx.lineTo(x, yOf(b.low)); ctx.stroke();
         const top = yOf(Math.max(b.open, b.close)), bot = yOf(Math.min(b.open, b.close));
         ctx.fillRect(x - cw / 2, top, cw, Math.max(1.5, bot - top));
       });
 
-      // Kangaroo Tail Signal Markers
+      // Signals
       currentResult.signals.forEach(s => {
-        const local = s.index - viewStart;
-        if (local < 0 || local >= bars.length) return;
-        const x = xOf(local);
-        const y = s.dir === 'BULLISH' ? yOf(bars[local].low) + 12 : yOf(bars[local].high) - 12;
-        ctx.fillStyle = s.dir === 'BULLISH' ? bullCol : bearCol;
-        ctx.font = 'bold 12px Inter'; ctx.textAlign = 'center';
-        ctx.fillText(s.dir === 'BULLISH' ? '▲' : '▼', x, y + 4);
+        const l = s.index - viewStart; if (l < 0 || l >= bars.length) return;
+        ctx.fillStyle = s.dir === 'BULLISH' ? bullCol : bearCol; ctx.font = 'bold 12px Inter'; ctx.textAlign = 'center';
+        ctx.fillText(s.dir === 'BULLISH' ? '▲' : '▼', xOf(l), (s.dir === 'BULLISH' ? yOf(bars[l].low) + 13 : yOf(bars[l].high) - 8));
       });
       ctx.textAlign = 'left';
 
-      // Selected Trade Entry / SL / TP Levels
+      // Selected Trade Levels
       if (selectedTradeIdx !== null && currentResult.trades[selectedTradeIdx]) {
         const t = currentResult.trades[selectedTradeIdx];
-        const lStart = Math.max(0, t.index - viewStart);
-        const lEnd = Math.min(bars.length - 1, t.exitIdx - viewStart);
         if (t.exitIdx >= viewStart) {
-          const drawLvl = (price, color, lbl) => {
-            const y = yOf(price);
-            ctx.save(); ctx.strokeStyle = color; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
-            ctx.beginPath(); ctx.moveTo(xOf(lStart), y); ctx.lineTo(xOf(lEnd) + 20, y); ctx.stroke();
-            ctx.fillStyle = color; ctx.font = 'bold 10px JetBrains Mono';
-            ctx.fillText(`${lbl} ${fmtPrice(price)}`, xOf(lStart) + 4, y - 3);
-            ctx.restore();
+          const lS = Math.max(0, t.index - viewStart), lE = Math.min(bars.length - 1, t.exitIdx - viewStart);
+          const drawLvl = (p, c, lbl) => {
+            const y = yOf(p); ctx.save(); ctx.strokeStyle = c; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(xOf(lS), y); ctx.lineTo(Math.min(W - padR, xOf(lE) + 28), y); ctx.stroke();
+            ctx.fillStyle = c; ctx.font = 'bold 10px JetBrains Mono'; ctx.fillText(`${lbl} ${fmtPrice(p)}`, xOf(lS) + 4, y - 3); ctx.restore();
           };
-          drawLvl(t.entry, '#38bdf8', 'ENTRY');
-          drawLvl(t.sl, bearCol, 'SL');
-          drawLvl(t.tp, bullCol, 'TP');
+          drawLvl(t.entry, '#38bdf8', 'ENTRY'); drawLvl(t.sl, bearCol, 'SL'); drawLvl(t.tp, bullCol, 'TP');
         }
       }
 
-      // Hover crosshair
       if (hoverIndex >= 0 && hoverIndex < bars.length) {
         const x = xOf(hoverIndex), b = bars[hoverIndex];
         ctx.save(); ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke(); ctx.restore();
-        document.getElementById('chart-tooltip').textContent =
-          `${b.date} | O:${fmtPrice(b.open)} H:${fmtPrice(b.high)} L:${fmtPrice(b.low)} C:${fmtPrice(b.close)}`;
+        document.getElementById('chart-tooltip').textContent = `${b.date} | O:${fmtPrice(b.open)} H:${fmtPrice(b.high)} L:${fmtPrice(b.low)} C:${fmtPrice(b.close)}`;
       }
     }
 
     function drawEquityChart() {
       const canvas = document.getElementById('equity-canvas');
       if (!canvas || !currentResult) return;
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1, rect = canvas.parentElement.getBoundingClientRect();
       canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      const W = rect.width, H = rect.height, pad = 26;
-      const eq = currentResult.equity;
-      const vals = eq.map(e => e.bal);
-      const minV = Math.min(...vals, 9800), maxV = Math.max(...vals, 10200);
-      const style = getComputedStyle(document.documentElement);
-      const col = currentResult.netRet >= 0 ? style.getPropertyValue('--bull').trim() : style.getPropertyValue('--bear').trim();
-
-      ctx.fillStyle = style.getPropertyValue('--muted').trim();
-      ctx.font = '600 11px Inter';
-      ctx.fillText('Equity Curve ($10,000 initial)', 12, 16);
-
+      const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height, pad = 26, eq = currentResult.equity;
+      const vals = eq.map(e => e.bal), minV = Math.min(...vals, 9800), maxV = Math.max(...vals, 10200);
+      const st = getComputedStyle(document.documentElement);
+      ctx.fillStyle = st.getPropertyValue('--muted').trim(); ctx.font = '600 11px Inter'; ctx.fillText('Equity Curve ($10,000 initial)', 12, 16);
       if (eq.length < 2) return;
-      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = currentResult.netRet >= 0 ? st.getPropertyValue('--bull').trim() : st.getPropertyValue('--bear').trim();
+      ctx.lineWidth = 2; ctx.beginPath();
       eq.forEach((pt, i) => {
         const x = pad + (i / (eq.length - 1)) * (W - pad * 2);
         const y = (H - pad) - ((pt.bal - minV) / (maxV - minV || 1)) * (H - pad * 2);
@@ -669,66 +699,121 @@
     }
 
     document.getElementById('candle-canvas').addEventListener('mousemove', e => {
-      const rect = e.target.getBoundingClientRect();
-      const viewLen = Math.min(130, currentBars.length);
-      const ratio = (e.clientX - rect.left - 12) / (rect.width - 78);
-      hoverIndex = Math.max(0, Math.min(viewLen - 1, Math.floor(ratio * viewLen)));
+      const rect = e.target.getBoundingClientRect(), len = Math.min(zoomBars, currentBars.length);
+      hoverIndex = Math.max(0, Math.min(len - 1, Math.floor(((e.clientX - rect.left - 12) / (rect.width - 80)) * len)));
       drawCandleChart();
     });
-    window.addEventListener('resize', drawAllCharts);
+    document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
+      zoomBars = Number(b.dataset.zoom);
+      document.querySelectorAll('[data-zoom]').forEach(x => x.classList.toggle('btn-primary', x === b));
+      drawCandleChart();
+    }));
+    window.addEventListener('resize', () => { drawAllCharts(); if (document.getElementById('tab-quant').classList.contains('active')) renderQuantTab(); });
 
-    // =========================================================================
-    // Position Size Calculator (XAU/USD & Forex)
-    // =========================================================================
+    // --- TAB 2: MONTE CARLO & DAY OF WEEK ---
+    function renderQuantTab() {
+      const trades = currentResult?.trades || [];
+      const cfg = getParams();
+      const canvas = document.getElementById('mc-canvas');
+      if (!trades.length) {
+        ['mc-med', 'mc-best', 'mc-worst', 'mc-dd'].forEach(id => document.getElementById(id).textContent = '—');
+        document.getElementById('dow-tbody').innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">No trades to simulate.</td></tr>';
+        return;
+      }
+
+      const sims = 500, rList = trades.map(t => t.rMult), paths = [], finals = [], dds = [];
+      for (let s = 0; s < sims; s++) {
+        const sh = [...rList];
+        for (let i = sh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sh[i], sh[j]] = [sh[j], sh[i]]; }
+        let bal = 10000, peak = 10000, mdd = 0;
+        const path = [bal];
+        for (const r of sh) {
+          bal += bal * cfg.riskPct * r;
+          if (bal > peak) peak = bal;
+          const dd = (peak - bal) / peak * 100; if (dd > mdd) mdd = dd;
+          path.push(bal);
+        }
+        finals.push(bal); dds.push(mdd);
+        if (s < 45) paths.push(path);
+      }
+      finals.sort((a, b) => a - b); dds.sort((a, b) => a - b);
+      document.getElementById('mc-med').textContent = `$${Math.round(finals[Math.floor(sims * 0.5)]).toLocaleString()}`;
+      document.getElementById('mc-best').textContent = `$${Math.round(finals[Math.floor(sims * 0.95)]).toLocaleString()}`;
+      document.getElementById('mc-worst').textContent = `$${Math.round(finals[Math.floor(sims * 0.05)]).toLocaleString()}`;
+      document.getElementById('mc-dd').textContent = `-${dds[Math.floor(sims * 0.95)].toFixed(1)}%`;
+
+      // Draw Monte Carlo fan
+      const dpr = window.devicePixelRatio || 1, rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height, pad = 24;
+      const allV = paths.flat(), minV = Math.min(...allV, 9500), maxV = Math.max(...allV, 10500);
+      paths.forEach(p => {
+        ctx.strokeStyle = p[p.length - 1] >= 10000 ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.22)';
+        ctx.lineWidth = 1.2; ctx.beginPath();
+        p.forEach((v, i) => {
+          const x = pad + (i / (p.length - 1)) * (W - pad * 2);
+          const y = (H - pad) - ((v - minV) / (maxV - minV || 1)) * (H - pad * 2);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      });
+
+      // Day of Week table
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const map = {};
+      trades.forEach(t => {
+        const d = days[new Date(t.date + 'T00:00:00').getDay()] || 'Unknown';
+        if (!map[d]) map[d] = { n: 0, w: 0, r: 0, pnl: 0 };
+        map[d].n++; if (t.outcome === 'WIN') map[d].w++; map[d].r += t.rMult; map[d].pnl += t.pnl;
+      });
+      document.getElementById('dow-tbody').innerHTML = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].map(d => {
+        const x = map[d] || { n: 0, w: 0, r: 0, pnl: 0 };
+        const wr = x.n ? (x.w / x.n * 100).toFixed(1) + '%' : '—';
+        return `<tr><td><strong>${d}</strong></td><td>${x.n}</td><td>${x.w}</td><td>${wr}</td><td>${x.r >= 0 ? '+' : ''}${x.r.toFixed(1)}R</td><td style="color:${x.pnl >= 0 ? 'var(--bull)' : 'var(--bear)'};">${x.pnl >= 0 ? '+' : ''}$${x.pnl.toFixed(0)}</td></tr>`;
+      }).join('');
+    }
+    document.getElementById('btn-rerun-mc').addEventListener('click', renderQuantTab);
+
+    // --- TAB 3: POSITION SIZE CALCULATOR ---
     function updateCalc() {
-      const pair = document.getElementById('c-pair').value;
-      const bal = Number(document.getElementById('c-bal').value) || 0;
-      const riskPct = Number(document.getElementById('c-risk').value) || 1;
-      const dir = document.getElementById('c-dir').value;
-      const high = Number(document.getElementById('c-high').value) || 0;
-      const low = Number(document.getElementById('c-low').value) || 0;
-      const buf = Number(document.getElementById('c-buf').value) || 0;
-
-      const riskUsd = bal * (riskPct / 100);
-      const entry = dir === 'BULLISH' ? high + buf : low - buf;
-      const sl = dir === 'BULLISH' ? low - buf : high + buf;
-      const stopDist = Math.abs(entry - sl);
-      const dec = pair === 'XAUUSD' ? 2 : 5;
-
-      // Standard lot contract size: XAU/USD = 100 oz ($100 per $1 move), Forex XXX/USD = 100,000 units ($10 per pip)
-      const dollarPerPointPerLot = pair === 'XAUUSD' ? 100 : 100000;
-      const lots = stopDist > 0 ? riskUsd / (stopDist * dollarPerPointPerLot) : 0;
-      const tp15 = dir === 'BULLISH' ? entry + stopDist * 1.5 : entry - stopDist * 1.5;
-      const tp20 = dir === 'BULLISH' ? entry + stopDist * 2.0 : entry - stopDist * 2.0;
-      const tp30 = dir === 'BULLISH' ? entry + stopDist * 3.0 : entry - stopDist * 3.0;
-
+      const pair = document.getElementById('c-pair').value, bal = +document.getElementById('c-bal').value || 0, riskPct = +document.getElementById('c-risk').value || 1;
+      const dir = document.getElementById('c-dir').value, high = +document.getElementById('c-high').value || 0, low = +document.getElementById('c-low').value || 0, buf = +document.getElementById('c-buf').value || 0;
+      const riskUsd = bal * (riskPct / 100), entry = dir === 'BULLISH' ? high + buf : low - buf, sl = dir === 'BULLISH' ? low - buf : high + buf;
+      const dist = Math.abs(entry - sl), dec = pair === 'XAUUSD' ? 2 : (pair === 'USDJPY' ? 3 : 5);
+      const valPerPoint = pair === 'XAUUSD' ? 100 : (pair === 'USDJPY' ? 100000 / (entry || 150) : 100000);
+      const lots = dist > 0 ? riskUsd / (dist * valPerPoint) : 0;
+      const tp = r => (dir === 'BULLISH' ? entry + dist * r : entry - dist * r).toFixed(dec);
       document.getElementById('calc-output').innerHTML = `
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
           <div class="kpi-card"><div class="kpi-label">Risk Amount</div><div class="kpi-value" style="color:var(--bear);">$${riskUsd.toFixed(2)}</div></div>
           <div class="kpi-card"><div class="kpi-label">Recommended Lot Size</div><div class="kpi-value" style="color:var(--bull);">${lots.toFixed(2)} lots</div></div>
         </div>
-        <div class="table-wrap"><table>
-          <tbody>
-            <tr><td><strong>Entry (${dir === 'BULLISH' ? 'Buy Stop' : 'Sell Stop'})</strong></td><td><strong>${entry.toFixed(dec)}</strong></td></tr>
-            <tr><td><strong>Stop Loss</strong></td><td style="color:var(--bear);"><strong>${sl.toFixed(dec)}</strong> (distance: ${stopDist.toFixed(dec)})</td></tr>
-            <tr><td>🎯 Take Profit 1:1.5</td><td style="color:var(--bull);">${tp15.toFixed(dec)} (+$${(riskUsd * 1.5).toFixed(0)})</td></tr>
-            <tr><td>🎯 Take Profit 1:2.0</td><td style="color:var(--bull);">${tp20.toFixed(dec)} (+$${(riskUsd * 2.0).toFixed(0)})</td></tr>
-            <tr><td>🎯 Take Profit 1:3.0</td><td style="color:var(--bull);">${tp30.toFixed(dec)} (+$${(riskUsd * 3.0).toFixed(0)})</td></tr>
-          </tbody>
-        </table></div>`;
+        <div class="table-wrap"><table><tbody>
+          <tr><td><strong>Entry (${dir === 'BULLISH' ? 'Buy Stop' : 'Sell Stop'})</strong></td><td><strong>${entry.toFixed(dec)}</strong></td></tr>
+          <tr><td><strong>Stop Loss</strong></td><td style="color:var(--bear);"><strong>${sl.toFixed(dec)}</strong> (dist: ${dist.toFixed(dec)})</td></tr>
+          <tr><td>🎯 Take Profit 1:1.5</td><td style="color:var(--bull);">${tp(1.5)} (+$${(riskUsd * 1.5).toFixed(0)})</td></tr>
+          <tr><td>🎯 Take Profit 1:2.0</td><td style="color:var(--bull);">${tp(2.0)} (+$${(riskUsd * 2.0).toFixed(0)})</td></tr>
+          <tr><td>🎯 Take Profit 1:3.0</td><td style="color:var(--bull);">${tp(3.0)} (+$${(riskUsd * 3.0).toFixed(0)})</td></tr>
+        </tbody></table></div>`;
     }
     document.getElementById('c-pair').addEventListener('change', e => {
-      if (e.target.value === 'XAUUSD') { document.getElementById('c-high').value = 2648.50; document.getElementById('c-low').value = 2612.00; document.getElementById('c-buf').value = 1.50; }
-      else if (e.target.value === 'EURUSD') { document.getElementById('c-high').value = 1.0920; document.getElementById('c-low').value = 1.0840; document.getElementById('c-buf').value = 0.0005; }
-      else { document.getElementById('c-high').value = 1.2780; document.getElementById('c-low').value = 1.2690; document.getElementById('c-buf').value = 0.0005; }
+      const v = e.target.value;
+      if (v === 'XAUUSD') { document.getElementById('c-high').value = 2648.50; document.getElementById('c-low').value = 2612.00; document.getElementById('c-buf').value = 1.50; }
+      else if (v === 'USDJPY') { document.getElementById('c-high').value = 154.80; document.getElementById('c-low').value = 152.90; document.getElementById('c-buf').value = 0.05; }
+      else { document.getElementById('c-high').value = 1.0920; document.getElementById('c-low').value = 1.0840; document.getElementById('c-buf').value = 0.0005; }
       updateCalc();
     });
     ['c-bal', 'c-risk', 'c-dir', 'c-high', 'c-low', 'c-buf'].forEach(id => document.getElementById(id).addEventListener('input', updateCalc));
     updateCalc();
 
-    // =========================================================================
-    // Data Loading (CSV + Offline Fallback + Upload OHLCV CSV)
-    // =========================================================================
+    document.getElementById('btn-copy-pine').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('pine-code').textContent);
+      document.getElementById('btn-copy-pine').textContent = '✅ Copied!';
+      setTimeout(() => { document.getElementById('btn-copy-pine').textContent = '📋 Copy Pine Script'; }, 1500);
+    });
+
+    // --- DATA LOADING ---
     function parseOHLCV(text) {
       const lines = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/).filter(Boolean);
       if (lines.length < 10) return [];
@@ -745,44 +830,23 @@
       }).filter(b => !isNaN(b.open) && !isNaN(b.close));
     }
 
-    function genFallback(meta) {
-      let s = meta.seed, p = meta.start, out = [];
-      const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-      for (let i = 0; i < 240; i++) {
-        let o = p, c = p + (rnd() - 0.49) * meta.vol * 1.4;
-        let hi = Math.max(o, c) + rnd() * meta.vol * 0.5, lo = Math.min(o, c) - rnd() * meta.vol * 0.5;
-        if (i > 15 && i % 19 === 0) {
-          const recLow = Math.min(...out.slice(-12).map(x => x.low));
-          lo = recLow - meta.vol * 1.4; c = o + meta.vol * 0.25; hi = c + meta.vol * 0.08;
-        }
-        out.push({ date: `Day-${i + 1}`, open: o, high: hi, low: lo, close: c });
-        p = c;
-      }
-      return out;
-    }
-
-    async function loadMarket(key) {
+    function selectMarket(key) {
       currentMarket = key;
       document.querySelectorAll('[data-market]').forEach(b => b.classList.toggle('btn-gold', b.dataset.market === key));
-      document.getElementById('chart-title').textContent = `${MARKET_META[key].label} — Kangaroo Tail Signals`;
-      try {
-        const r = await fetch(MARKET_META[key].file);
-        if (!r.ok) throw new Error('HTTP');
-        currentBars = parseOHLCV(await r.text());
-      } catch {
-        currentBars = genFallback(MARKET_META[key]);
-      }
+      document.getElementById('chart-title').textContent = `${MARKET_META[key].label} (${(barsCache[key] || []).length} bars)`;
+      currentBars = barsCache[key] || [];
       updateBacktest();
     }
 
-    document.querySelectorAll('[data-market]').forEach(b => b.addEventListener('click', () => loadMarket(b.dataset.market)));
-    ['p-tail', 'p-body', 'p-room', 'p-rr', 'p-risk', 'p-ema'].forEach(id =>
-      document.getElementById(id).addEventListener(id === 'p-ema' ? 'change' : 'input', updateBacktest)
+    document.querySelectorAll('[data-market]').forEach(b => b.addEventListener('click', () => selectMarket(b.dataset.market)));
+    ['p-tail', 'p-body', 'p-room', 'p-rr', 'p-risk', 'p-sr', 'p-atr', 'p-ema'].forEach(id =>
+      document.getElementById(id).addEventListener(['p-sr', 'p-atr', 'p-ema'].includes(id) ? 'change' : 'input', updateBacktest)
     );
     document.getElementById('btn-reset-params').addEventListener('click', () => {
-      document.getElementById('p-tail').value = 65; document.getElementById('p-body').value = 33;
-      document.getElementById('p-room').value = 10; document.getElementById('p-rr').value = 2.0;
-      document.getElementById('p-risk').value = 1.0; document.getElementById('p-ema').checked = false;
+      document.getElementById('p-tail').value = 62; document.getElementById('p-body').value = 35;
+      document.getElementById('p-room').value = 8; document.getElementById('p-rr').value = 2.0;
+      document.getElementById('p-risk').value = 1.0; document.getElementById('p-sr').checked = true;
+      document.getElementById('p-atr').checked = true; document.getElementById('p-ema').checked = false;
       updateBacktest();
     });
 
@@ -790,10 +854,9 @@
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
       r.onload = ev => {
-        const parsed = parseOHLCV(ev.target.result);
-        if (parsed.length < 20) { alert('Need at least 20 OHLC rows (columns: date, open, high, low, close).'); return; }
-        currentBars = parsed;
-        document.getElementById('chart-title').textContent = `📁 ${f.name} (${parsed.length} bars) — Kangaroo Tail Signals`;
+        const p = parseOHLCV(ev.target.result);
+        if (p.length < 20) { alert('Need at least 20 OHLC rows.'); return; }
+        currentBars = p; document.getElementById('chart-title').textContent = `📁 ${f.name} (${p.length} bars)`;
         updateBacktest();
       };
       r.readAsText(f); e.target.value = '';
@@ -807,46 +870,42 @@
       a.download = `kangaroo_trades_${currentMarket}.csv`; a.click();
     });
 
-    // Bilingual EN <-> EL Toggle
+    // Bilingual EN <-> EL
     const EL_MAP = [
-      ['Interactive Kangaroo Tail candlestick detector, rule-based backtester, equity curve analyzer & Forex/Gold position size calculator.', 'Διαδραστικός ανιχνευτής Kangaroo Tail, backtester στρατηγικής, καμπύλη κεφαλαίου & υπολογιστής θέσης για Forex & XAU/USD (Χρυσό).'],
-      ['📈 Chart & Backtester', '📈 Γράφημα & Backtester'],
+      ['📈 Chart, Scanner & Backtester', '📈 Γράφημα, Scanner & Backtester'],
+      ['🎲 Monte Carlo & Day-of-Week', '🎲 Monte Carlo & Ημέρες Εβδομάδας'],
       ['📐 Position Size Calculator', '📐 Υπολογιστής Θέσης (Lots)'],
-      ['🦘 Anatomy, Rules & Python', '🦘 Ανατομία, Κανόνες & Python'],
-      ['Signals / Closed', 'Σήματα / Trades'],
-      ['Win Rate', 'Ποσοστό Επιτυχίας'],
-      ['Net Return', 'Καθαρή Απόδοση'],
+      ['⚡ Pine Script v5, MT5 & Anatomy', '⚡ Pine Script v5, MT5 & Ανατομία'],
+      ['🚨 Multi-Pair Latest Kangaroo Tail Scanner (Click any card to inspect)', '🚨 Multi-Pair Scanner — Τελευταία Kangaroo Tails (Κλικ σε κάρτα)'],
       ['⚙️ Strategy Parameters', '⚙️ Παράμετροι Στρατηγικής'],
-      ['Min Tail Ratio (% of range)', 'Ελάχιστη Ουρά (% εύρους)'],
-      ['Max Body Ratio (% of range)', 'Μέγιστο Σώμα (% εύρους)'],
-      ['Room to the Left (bars)', 'Χώρος στα Αριστερά (κεριά)'],
-      ['Risk per Trade (%)', 'Ρίσκο ανά Trade (%)'],
-      ['Enable EMA 50 Trend Filter', 'Ενεργοποίηση Φίλτρου EMA 50'],
-      ['↩️ Reset Naked Forex Defaults', '↩️ Επαναφορά Προεπιλογών'],
-      ['📋 Trade Log (Click a row to highlight Entry / SL / TP on chart)', '📋 Ιστορικό Trades (Κλικ σε γραμμή για Entry / SL / TP στο γράφημα)'],
+      ['Show Auto Support / Resistance Zones', 'Αυτόματες Ζώνες Support / Resistance'],
+      ['ATR Volatility Filter (bar ≥ 0.8× ATR14)', 'Φίλτρο Μεταβλητότητας ATR (≥ 0.8× ATR14)'],
+      ['Enable EMA 50 Trend Filter', 'Φίλτρο Τάσης EMA 50'],
+      ['📋 Trade Log (Click any row to plot Entry / SL / TP on chart)', '📋 Ιστορικό Trades (Κλικ για Entry / SL / TP στο γράφημα)'],
       ['⬇️ Export Trades CSV', '⬇️ Εξαγωγή Trades CSV'],
-      ['📐 Forex & XAU/USD Position Size Calculator', '📐 Υπολογιστής Θέσης & Ρίσκου (Forex & XAU/USD)'],
-      ['🎯 Execution Plan & Targets', '🎯 Πλάνο Εκτέλεσης & Στόχοι'],
-      ['🦘 Anatomy of a Valid Kangaroo Tail', '🦘 Ανατομία Έγκυρου Kangaroo Tail']
+      ['🎲 Monte Carlo Risk Simulation (500 Randomized Trade Sequences)', '🎲 Προσομοίωση Monte Carlo (500 τυχαίες σειρές trades)'],
+      ['📅 Performance by Day of Week (Signal Candle Day)', '📅 Απόδοση ανά Ημέρα Εβδομάδας']
     ];
     function applyLang() {
       document.getElementById('btn-lang').textContent = currentLang === 'en' ? '🇬🇷 EL' : '🇬🇧 EN';
       if (currentLang !== 'el') return;
-      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      let n;
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) {
         if (!n.parentElement || ['SCRIPT', 'STYLE', 'PRE'].includes(n.parentElement.tagName)) continue;
-        let t = n.nodeValue;
-        for (const [en, el] of EL_MAP) if (t.includes(en)) t = t.replaceAll(en, el);
+        let t = n.nodeValue; for (const [en, el] of EL_MAP) if (t.includes(en)) t = t.replaceAll(en, el);
         if (t !== n.nodeValue) n.nodeValue = t;
       }
     }
-    document.getElementById('btn-lang').addEventListener('click', () => {
-      localStorage.setItem('kt_lang', currentLang === 'en' ? 'el' : 'en');
-      location.reload();
-    });
+    document.getElementById('btn-lang').addEventListener('click', () => { localStorage.setItem('kt_lang', currentLang === 'en' ? 'el' : 'en'); location.reload(); });
 
-    loadMarket('XAUUSD').then(applyLang);
+    // Load all 4 real datasets in parallel
+    Promise.all(MARKET_KEYS.map(async key => {
+      try {
+        const r = await fetch(MARKET_META[key].file);
+        if (!r.ok) throw new Error('HTTP');
+        barsCache[key] = parseOHLCV(await r.text());
+      } catch { barsCache[key] = []; }
+    })).then(() => { selectMarket('XAUUSD'); applyLang(); });
   </script>
 </body>
 </html>
