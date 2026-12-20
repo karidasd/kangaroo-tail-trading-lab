@@ -40,17 +40,23 @@
 
 ```text
 kangaroo-tail-trading-lab/
-├── index.html                           # Live Interactive Web App (Dark/Light, EN/EL, PWA)
-├── assets/preview.jpg                   # Hero preview banner
+├── index.html                               # Live Interactive Web App (Dark/Light, EN/EL, PWA)
+├── manifest.json & icon.svg                 # Installable PWA config
+├── assets/preview.jpg                       # Hero preview banner
+├── .github/workflows/daily_data_update.yml  # Automated Mon-Fri daily data refresh (GitHub Actions)
+├── tradingview/
+│   └── kangaroo_tail_indicator.pine         # Ready-to-use TradingView Pine Script v5 indicator
 ├── data/
-│   ├── XAUUSD_1D.csv                    # 260 daily bars — Gold (XAU/USD)
-│   ├── EURUSD_1D.csv                    # 260 daily bars — EUR/USD
-│   └── GBPUSD_1D.csv                    # 260 daily bars — GBP/USD
+│   ├── XAUUSD_1D.csv                        # 800 real daily bars — Spot Gold (XAU/USD)
+│   ├── EURUSD_1D.csv                        # 800 real daily bars — EUR/USD
+│   ├── GBPUSD_1D.csv                        # 800 real daily bars — GBP/USD
+│   └── USDJPY_1D.csv                        # 800 real daily bars — USD/JPY
 ├── python/
-│   ├── kangaroo_backtest.py             # Zero-dependency Python detector & backtester
-│   └── generate_market_data.py          # Synthetic OHLCV dataset generator
+│   ├── kangaroo_backtest.py                 # Zero-dependency Python detector & backtester
+│   ├── fetch_mt5_data.py                    # Direct MetaTrader 5 (MT5) OHLCV exporter
+│   └── fetch_real_data.py                   # Stooq public CSV updater (used by GitHub Actions)
 └── notebooks/
-    └── kangaroo_tail_study.ipynb        # Quantitative parameter grid study
+    └── kangaroo_tail_study.ipynb            # Quantitative parameter grid study
 ```
 
 ---

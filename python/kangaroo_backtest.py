@@ -1,16 +1,17 @@
 """
 Kangaroo Tail Candlestick Detector & Backtester (Zero-Dependency Python)
 ------------------------------------------------------------------------
-Implements strict Naked Forex Kangaroo Tail rules:
-  1. Tail ratio >= min_tail_pct (e.g. 65% of full candle range)
-  2. Body ratio <= max_body_pct (e.g. 33% of full candle range)
+Synchronized 1:1 with the web app (index.html) and TradingView Pine Script v5:
+  1. Tail ratio >= 62% of full candle range
+  2. Body ratio <= 35% of full candle range
   3. Open & Close located in the top 1/3 (Bullish) or bottom 1/3 (Bearish)
-  4. "Room to the Left": tail extreme breaks below/above the last N candles
-  5. Optional EMA trend filter
-  6. Stop-entry breakout above high / below low, SL behind tail, fixed R:R TP
+  4. "Room to the Left": tail extreme breaks below/above the last N candles (default 8)
+  5. Optional ATR(14) volatility filter (candle range >= 0.8 * ATR14)
+  6. Optional EMA 50 trend filter
+  7. No overlapping positions (only 1 open trade at a time per instrument)
 
 Usage:
-    python python/kangaroo_backtest.py data/EURUSD_1D.csv
+    python python/kangaroo_backtest.py data/XAUUSD_1D.csv
 """
 
 from __future__ import annotations
@@ -23,12 +24,14 @@ from pathlib import Path
 
 @dataclass
 class BacktestConfig:
-    min_tail_pct: float = 0.65
-    max_body_pct: float = 0.33
-    room_left_bars: int = 10
+    min_tail_pct: float = 0.62
+    max_body_pct: float = 0.35
+    room_left_bars: int = 8
     rr_ratio: float = 2.0
     risk_pct: float = 0.01
     initial_balance: float = 10_000.0
+    use_atr_filter: bool = True
+    atr_period: int = 14
     use_ema_filter: bool = False
     ema_period: int = 50
 
@@ -43,9 +46,26 @@ def compute_ema(closes: list[float], period: int) -> list[float]:
     return ema
 
 
+def compute_atr(bars: list[dict], period: int = 14) -> list[float]:
+    tr: list[float] = []
+    for i, b in enumerate(bars):
+        if i == 0:
+            tr.append(b["high"] - b["low"])
+        else:
+            prev_c = bars[i - 1]["close"]
+            tr.append(max(b["high"] - b["low"], abs(b["high"] - prev_c), abs(b["low"] - prev_c)))
+    atr: list[float] = []
+    for i in range(len(tr)):
+        start = max(0, i - period + 1)
+        window = tr[start : i + 1]
+        atr.append(sum(window) / len(window))
+    return atr
+
+
 def detect_kangaroo_tails(bars: list[dict], cfg: BacktestConfig) -> list[dict]:
     closes = [b["close"] for b in bars]
     ema = compute_ema(closes, cfg.ema_period)
+    atr = compute_atr(bars, cfg.atr_period)
     signals: list[dict] = []
 
     for i in range(max(1, cfg.room_left_bars), len(bars) - 1):
@@ -53,14 +73,15 @@ def detect_kangaroo_tails(bars: list[dict], cfg: BacktestConfig) -> list[dict]:
         rng = b["high"] - b["low"]
         if rng <= 0:
             continue
+        if cfg.use_atr_filter and rng < atr[i] * 0.8:
+            continue
 
         body = abs(b["close"] - b["open"])
+        if body / rng > cfg.max_body_pct:
+            continue
+
         upper_wick = b["high"] - max(b["open"], b["close"])
         lower_wick = min(b["open"], b["close"]) - b["low"]
-
-        body_ratio = body / rng
-        if body_ratio > cfg.max_body_pct:
-            continue
 
         window = bars[i - cfg.room_left_bars : i]
         min_left = min(w["low"] for w in window)
@@ -69,7 +90,6 @@ def detect_kangaroo_tails(bars: list[dict], cfg: BacktestConfig) -> list[dict]:
         top_third = b["low"] + rng * (2.0 / 3.0)
         bot_third = b["low"] + rng * (1.0 / 3.0)
 
-        # Bullish Kangaroo Tail
         if (
             lower_wick / rng >= cfg.min_tail_pct
             and min(b["open"], b["close"]) >= top_third * 0.9999
@@ -83,11 +103,10 @@ def detect_kangaroo_tails(bars: list[dict], cfg: BacktestConfig) -> list[dict]:
                         "direction": "BULLISH",
                         "entry": b["high"],
                         "sl": b["low"],
-                        "tp": b["high"] + (b["high"] - b["low"]) * cfg.rr_ratio,
+                        "tp": b["high"] + rng * cfg.rr_ratio,
                         "tail_pct": round(lower_wick / rng * 100, 1),
                     }
                 )
-        # Bearish Kangaroo Tail
         elif (
             upper_wick / rng >= cfg.min_tail_pct
             and max(b["open"], b["close"]) <= bot_third * 1.0001
@@ -101,7 +120,7 @@ def detect_kangaroo_tails(bars: list[dict], cfg: BacktestConfig) -> list[dict]:
                         "direction": "BEARISH",
                         "entry": b["low"],
                         "sl": b["high"],
-                        "tp": b["low"] - (b["high"] - b["low"]) * cfg.rr_ratio,
+                        "tp": b["low"] - rng * cfg.rr_ratio,
                         "tail_pct": round(upper_wick / rng * 100, 1),
                     }
                 )
@@ -118,12 +137,13 @@ def run_backtest(bars: list[dict], cfg: BacktestConfig) -> dict:
     wins = 0
     gross_win = 0.0
     gross_loss = 0.0
+    last_exit_idx = -1  # Prevent overlapping positions
 
     for sig in signals:
         idx = sig["index"]
-        # Trigger entry on next bar if breakout occurs
-        if idx + 1 >= len(bars):
+        if idx <= last_exit_idx or idx + 1 >= len(bars):
             continue
+
         nxt = bars[idx + 1]
         triggered = (
             nxt["high"] >= sig["entry"]
@@ -135,7 +155,7 @@ def run_backtest(bars: list[dict], cfg: BacktestConfig) -> dict:
 
         risk_amt = balance * cfg.risk_pct
         outcome = "OPEN"
-        exit_date = bars[-1]["date"]
+        exit_idx = len(bars) - 1
         pnl = 0.0
         r_mult = 0.0
 
@@ -143,22 +163,23 @@ def run_backtest(bars: list[dict], cfg: BacktestConfig) -> dict:
             c = bars[j]
             if sig["direction"] == "BULLISH":
                 if c["low"] <= sig["sl"]:
-                    outcome, exit_date, pnl, r_mult = "LOSS", c["date"], -risk_amt, -1.0
+                    outcome, exit_idx, pnl, r_mult = "LOSS", j, -risk_amt, -1.0
                     break
                 if c["high"] >= sig["tp"]:
-                    outcome, exit_date, pnl, r_mult = "WIN", c["date"], risk_amt * cfg.rr_ratio, cfg.rr_ratio
+                    outcome, exit_idx, pnl, r_mult = "WIN", j, risk_amt * cfg.rr_ratio, cfg.rr_ratio
                     break
             else:
                 if c["high"] >= sig["sl"]:
-                    outcome, exit_date, pnl, r_mult = "LOSS", c["date"], -risk_amt, -1.0
+                    outcome, exit_idx, pnl, r_mult = "LOSS", j, -risk_amt, -1.0
                     break
                 if c["low"] <= sig["tp"]:
-                    outcome, exit_date, pnl, r_mult = "WIN", c["date"], risk_amt * cfg.rr_ratio, cfg.rr_ratio
+                    outcome, exit_idx, pnl, r_mult = "WIN", j, risk_amt * cfg.rr_ratio, cfg.rr_ratio
                     break
 
         if outcome == "OPEN":
             continue
 
+        last_exit_idx = exit_idx
         balance += pnl
         peak = max(peak, balance)
         dd = (peak - balance) / peak * 100.0 if peak > 0 else 0.0
@@ -173,7 +194,7 @@ def run_backtest(bars: list[dict], cfg: BacktestConfig) -> dict:
         trades.append(
             {
                 **sig,
-                "exit_date": exit_date,
+                "exit_date": bars[exit_idx]["date"],
                 "outcome": outcome,
                 "r_multiple": r_mult,
                 "pnl": round(pnl, 2),
@@ -183,7 +204,7 @@ def run_backtest(bars: list[dict], cfg: BacktestConfig) -> dict:
 
     n = len(trades)
     win_rate = (wins / n * 100.0) if n else 0.0
-    pf = (gross_win / gross_loss) if gross_loss > 0 else (float("inf") if gross_win > 0 else 0.0)
+    pf = (gross_win / gross_loss) if gross_loss > 0 else (99.0 if gross_win > 0 else 0.0)
     net_ret = (balance - cfg.initial_balance) / cfg.initial_balance * 100.0
     expectancy_r = (sum(t["r_multiple"] for t in trades) / n) if n else 0.0
 
@@ -191,7 +212,7 @@ def run_backtest(bars: list[dict], cfg: BacktestConfig) -> dict:
         "signals_detected": len(signals),
         "trades_closed": n,
         "win_rate_pct": round(win_rate, 1),
-        "profit_factor": round(pf, 2) if pf != float("inf") else 99.0,
+        "profit_factor": round(pf, 2),
         "net_return_pct": round(net_ret, 2),
         "max_drawdown_pct": round(max_dd, 2),
         "expectancy_r": round(expectancy_r, 2),
@@ -217,10 +238,9 @@ def load_csv(path: Path) -> list[dict]:
 
 def main() -> None:
     base = Path(__file__).resolve().parent.parent
-    csv_path = Path(sys.argv[1]) if len(sys.argv) > 1 else base / "data" / "EURUSD_1D.csv"
+    csv_path = Path(sys.argv[1]) if len(sys.argv) > 1 else base / "data" / "XAUUSD_1D.csv"
     bars = load_csv(csv_path)
-    cfg = BacktestConfig()
-    res = run_backtest(bars, cfg)
+    res = run_backtest(bars, BacktestConfig())
 
     print(f"\n=== KANGAROO TAIL BACKTEST: {csv_path.name} ({len(bars)} bars) ===")
     print(f"Signals detected : {res['signals_detected']}")

@@ -362,6 +362,7 @@ alertcondition(isBear, "Bearish KT", "Bearish Kangaroo Tail on {{ticker}}")</pre
 
     const barsCache = {};
     let currentMarket = 'XAUUSD';
+    let customDec = 2;
     let currentBars = [];
     let currentResult = null;
     let selectedTradeIdx = null;
@@ -468,11 +469,12 @@ alertcondition(isBear, "Bearish KT", "Bearish Kangaroo Tail on {{ticker}}")</pre
         }
       }
 
-      let balance = 10000, peak = 10000, maxDD = 0, wins = 0, grossWin = 0, grossLoss = 0;
+      let balance = 10000, peak = 10000, maxDD = 0, wins = 0, grossWin = 0, grossLoss = 0, lastExitIdx = -1;
       const equity = [{ x: 0, bal: balance }];
       const trades = [];
 
       for (const s of signals) {
+        if (s.index <= lastExitIdx) continue;
         const nxt = bars[s.index + 1];
         if (!(s.dir === 'BULLISH' ? nxt.high >= s.entry : nxt.low <= s.entry)) continue;
         const riskAmt = balance * cfg.riskPct;
@@ -488,6 +490,7 @@ alertcondition(isBear, "Bearish KT", "Bearish Kangaroo Tail on {{ticker}}")</pre
           }
         }
         if (outcome === 'OPEN') continue;
+        lastExitIdx = exitIdx;
         balance += pnl; if (balance > peak) peak = balance;
         const dd = (peak - balance) / peak * 100; if (dd > maxDD) maxDD = dd;
         if (outcome === 'WIN') { wins++; grossWin += pnl; } else grossLoss += Math.abs(pnl);
@@ -506,7 +509,7 @@ alertcondition(isBear, "Bearish KT", "Bearish Kangaroo Tail on {{ticker}}")</pre
     }
 
     function fmtPrice(p, mKey = currentMarket) {
-      const dec = MARKET_META[mKey]?.dec ?? (p > 50 ? 2 : 5);
+      const dec = mKey === 'CUSTOM' ? customDec : (MARKET_META[mKey]?.dec ?? (p > 50 ? 2 : 5));
       return Number(p).toFixed(dec);
     }
 
@@ -560,6 +563,7 @@ alertcondition(isBear, "Bearish KT", "Bearish Kangaroo Tail on {{ticker}}")</pre
       renderTradesTable();
       drawAllCharts();
       if (document.getElementById('tab-quant').classList.contains('active')) renderQuantTab();
+      applyLang();
     }
 
     function renderTradesTable() {
@@ -703,6 +707,11 @@ alertcondition(isBear, "Bearish KT", "Bearish Kangaroo Tail on {{ticker}}")</pre
       hoverIndex = Math.max(0, Math.min(len - 1, Math.floor(((e.clientX - rect.left - 12) / (rect.width - 80)) * len)));
       drawCandleChart();
     });
+    document.getElementById('candle-canvas').addEventListener('mouseleave', () => {
+      hoverIndex = -1;
+      document.getElementById('chart-tooltip').textContent = currentLang === 'el' ? 'Πέρασε το ποντίκι πάνω από τα κεριά...' : 'Move mouse over candles...';
+      drawCandleChart();
+    });
     document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
       zoomBars = Number(b.dataset.zoom);
       document.querySelectorAll('[data-zoom]').forEach(x => x.classList.toggle('btn-primary', x === b));
@@ -759,11 +768,13 @@ alertcondition(isBear, "Bearish KT", "Bearish Kangaroo Tail on {{ticker}}")</pre
         ctx.stroke();
       });
 
-      // Day of Week table
+      // Day of Week table (safe for both YYYY-MM-DD and intraday timestamps)
       const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       const map = {};
       trades.forEach(t => {
-        const d = days[new Date(t.date + 'T00:00:00').getDay()] || 'Unknown';
+        const dStr = String(t.date).slice(0, 10);
+        const dt = new Date(dStr + 'T00:00:00');
+        const d = isNaN(dt.getTime()) ? 'Unknown' : days[dt.getDay()];
         if (!map[d]) map[d] = { n: 0, w: 0, r: 0, pnl: 0 };
         map[d].n++; if (t.outcome === 'WIN') map[d].w++; map[d].r += t.rMult; map[d].pnl += t.pnl;
       });
@@ -856,6 +867,10 @@ alertcondition(isBear, "Bearish KT", "Bearish Kangaroo Tail on {{ticker}}")</pre
       r.onload = ev => {
         const p = parseOHLCV(ev.target.result);
         if (p.length < 20) { alert('Need at least 20 OHLC rows.'); return; }
+        currentMarket = 'CUSTOM';
+        const avgP = p.reduce((s, b) => s + b.close, 0) / p.length;
+        customDec = avgP < 10 ? 5 : (avgP < 500 ? 3 : 2);
+        document.querySelectorAll('[data-market]').forEach(b => b.classList.remove('btn-gold'));
         currentBars = p; document.getElementById('chart-title').textContent = `📁 ${f.name} (${p.length} bars)`;
         updateBacktest();
       };

@@ -12,7 +12,8 @@ Usage:
 from __future__ import annotations
 
 import csv
-from datetime import datetime, timezone
+import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 try:
@@ -59,10 +60,16 @@ def export_mt5_bars(bars_count: int = 800) -> None:
                 continue
 
             mt5.symbol_select(sym, True)
-            rates = mt5.copy_rates_from_pos(sym, mt5.TIMEFRAME_D1, 0, bars_count)
+            utc_to = datetime.now(timezone.utc)
+            utc_from = utc_to - timedelta(days=1200)
+            rates = mt5.copy_rates_range(sym, mt5.TIMEFRAME_D1, utc_from, utc_to)
+            if rates is None or len(rates) < 100:
+                time.sleep(1.0)
+                rates = mt5.copy_rates_range(sym, mt5.TIMEFRAME_D1, utc_from, utc_to)
             if rates is None or len(rates) == 0:
                 print(f"[WARN] No D1 rates returned for {sym}")
                 continue
+            rates = rates[-bars_count:]
 
             out_path = data_dir / f"{clean_name}_1D.csv"
             with out_path.open("w", newline="", encoding="utf-8") as f:

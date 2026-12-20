@@ -21,6 +21,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install yfinance
+        run: pip install yfinance
+
       - name: Fetch latest real OHLCV data
         run: python python/fetch_real_data.py
 
